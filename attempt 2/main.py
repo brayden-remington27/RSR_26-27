@@ -1,4 +1,5 @@
-import pygame, sys
+import pygame, sys, re
+from pathlib import Path
 pygame.init()
 
 from elements import *
@@ -49,6 +50,35 @@ def delete_node():
     delete_connections()
     elements["nodes"].remove(node)
 
+def modify_script():
+    global selected_node
+
+    node = selected_node
+    if node is None:
+        return
+
+    node_id = nodes.index(node)
+    safe_title = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", node.title).strip(" .") or "node"
+    script_directory = Path(__file__).resolve().parent / "scripts"
+    script_directory.mkdir(parents=True, exist_ok=True)
+    script_path = script_directory / f"{safe_title}-{node_id}.py"
+
+    input_count, output_count = node.nIO
+    template = (
+        "def run(inputs: list) -> list:\n"
+        f"    # {input_count}x{output_count} inputs and outputs\n"
+        f"    return [None] * {output_count}\n"
+    )
+    try:
+        with script_path.open("x", encoding="utf-8") as script_file:
+            script_file.write(template)
+    except FileExistsError:
+        pass
+
+    print(f"Script path: {script_path}")
+    selected_node = None
+    menus["rClick"].hide()
+
 buttons = {
     "save": Button(pygame.Rect(0, 0, 50, 50), (30, 50, 100), title="→]", callback=lambda: save(nodes, wires)),  # lambda lets me pass an arg into it as a callback. 
     "addNode": Button(pygame.Rect(0, 50, 50, 50), (40, 100, 40), title="+", callback=lambda: elements["nodes"].append(makeNode()))
@@ -57,6 +87,7 @@ menus = {
     "rClick": Menu((0,0), [
         ("Delete node", delete_node),
         ("Delete all connections", delete_connections),
+        ("Modify script", modify_script),
         ], True),
 }
 
