@@ -15,9 +15,16 @@ saved_data = load()
 nodes = saved_data["nodes"]
 lines = saved_data["lines"]
 buttons = {
-    "save": Button(pygame.Rect(500, 500, 50, 50), (30, 100, 40), title="→]", callback=lambda: save(nodes))  # lambda lets me pass an arg into it as a callback. 
+    "save": Button(pygame.Rect(500, 500, 50, 50), (30, 50, 100), title="→]", callback=lambda: save(nodes)),  # lambda lets me pass an arg into it as a callback. 
+    "addNode": Button(pygame.Rect(400, 500, 50, 50), (40, 100, 40), title="+", callback=lambda: elements["nodes"].append(makeNode()))
 }
-menus = {}
+menus = {
+    "rClick": Menu((0,0), [
+        ("test", None),
+        ("test2", None),
+        ("test3", None),
+                           ], True),
+}
 
 elements = {
     "nodes": nodes,
@@ -29,10 +36,6 @@ elements = {
 # init screen and clock
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 clock = pygame.time.Clock()
-
-
-
-
 
 #------------------------------------------#
 #                 MAIN LOOP                #
@@ -52,6 +55,9 @@ while running:
         
         for button in elements["buttons"].values():
             button.handle_event(event)
+        
+        for menu in elements["menus"].values():
+            menu.handle_event(event)
             
     
     # draw and update all elements
@@ -61,7 +67,11 @@ while running:
     
     for button in elements["buttons"].values():
         button.draw(screen)
-        node.update()
+        button.update()
+        
+    for menu in elements["menus"].values():
+        menu.draw(screen)
+        menu.update()
 
     # update display and tick
     pygame.display.flip()

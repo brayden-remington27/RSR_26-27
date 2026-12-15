@@ -1,5 +1,6 @@
 import pygame
 from config import *
+from typing import Any  # eg items: list[tuple[str, Any]]
 
 class Element:
     def __init__(self, box: pygame.Rect):
@@ -70,8 +71,13 @@ class Node(Element):
         
     
     def update(self):  # for things that need to run constantly but aren't drawn nor triggered
+        from main import menus
         if self.L_clicked:
             self.box.center = pygame.mouse.get_pos()
+        
+    def R_clicking(self):
+        from main import menus
+        menus["rClick"].show(pygame.mouse.get_pos())
 
 class Button(Element):
     def __init__(self, box: pygame.Rect, color: tuple[int,int,int], title: str=None, callback=None):
@@ -81,12 +87,14 @@ class Button(Element):
         self.color = color
         self.title = title
         
-        self.text_surface = FONT.render(self.title, ANTIALIAS, TEXT_COLOR)
+        if self.title:
+            self.text_surface = FONT.render(self.title, ANTIALIAS, TEXT_COLOR)
     
-    def draw(self, surface):
+    def draw(self, surface, align="center"):
         super().draw(surface, self.color)
         if self.title:
-            surface.blit(self.text_surface, self.text_surface.get_rect(center=self.box.center))  # title
+            surface.blit(self.text_surface, self.text_surface.get_rect(center=self.box.center) if align=="center" 
+                         else self.text_surface.get_rect(midleft=self.box.midleft))  # title
     
     def L_clicking(self):  # run the assigned function
         if self.callback:
@@ -96,9 +104,46 @@ class Button(Element):
 #     def __init__(self, box: pygame.Rect):
 #         super().__init__(box)
 
-# class Menu(Element):
-#     def __init__(self, box: pygame.Rect):
-#         super().__init__(box)
+class Menu(Element):
+    def __init__(self, pos: tuple[int,int], items: list[tuple[str, Any]], hidden = False):  # items = [(name, callback)]
+        self.items = [Button(pygame.Rect((pos[0], pos[1]+i*20), (60, 20)), MENU_COLOR, items[i][0], items[i][1]) for i in range(len(items))]
+        self.box = pygame.Rect(pos, (60, 20*len(self.items)))
+        
+        super().__init__(self.box)
+        
+        self.hidden = hidden
+        if self.hidden:
+            self.hide()
+
+    def show(self, pos: tuple[int, int]):
+        self.box.topleft = (pos[0] - 10, pos[1] - 10)
+        self.hidden = False
+
+    def hide(self):
+        self.hidden = True
+        self.box.topleft = (-self.box.width, -self.box.height)
+
+    def handle_event(self, event):
+        if self.hidden:
+            return
+
+        super().handle_event(event)
+        if event.type == pygame.MOUSEMOTION and not self.hovered:
+            self.hide()
+            return
+
+        for item in self.items:
+            item.handle_event(event)  # run through each of the constituent buttons
+        
+    def draw(self, surface):
+        if not self.hidden:
+            super().draw(surface, MENU_COLOR)
+            for i in self.items:
+                i.draw(surface, "left")
+    
+    def update(self):
+        for i in range(len(self.items)):
+            self.items[i].box = pygame.Rect((self.box.topleft[0], self.box.topleft[1]+i*20), (60, 20))
 
 class Wire:  #(Element):
     def __init__(self, p1: tuple[int,int], p2: tuple[int,int]):

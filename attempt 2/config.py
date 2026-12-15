@@ -1,5 +1,10 @@
 import pygame, json, os
 
+#------------------------------------------#
+#                 VARIABLES                #
+#------------------------------------------#
+
+
 ## WINDOW ##
 SCREEN_WIDTH = 800
 SCREEN_HEIGHT = 800
@@ -15,6 +20,9 @@ TEXT_BUFFER = (20,20)  # TOP/BOTTOM
 NODE_BORDER_WIDTH = 3
 NODE_BORDER_RADIUS = 4
 NODE_BORDER_COLOR_OFFSET = 30
+
+## MENUS ##
+MENU_COLOR = (15,20,25)
 
 ## WIRES ##
 WIRE_COLOR = (255,255,255)
@@ -63,3 +71,15 @@ def load():
         "nodes": nodes,
         "lines": {}
     }
+
+def makeNode():
+    from elements import Node
+    name = input("Name of the node: ")
+    nin = input("Number of inputs: ")
+    nout = input("Number of outputs: ")
+    r = int(input("R val: "))
+    g = int(input("G val: "))
+    b = int(input("B val: "))
+    
+    return Node(name, (100,100), (r,g,b), [nin,nout])
+    
