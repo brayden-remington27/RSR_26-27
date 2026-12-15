@@ -14,15 +14,49 @@ saved_data = load()
 
 nodes = saved_data["nodes"]
 wires = saved_data["wires"]
+selected_node = None
+connecting = None
+current_wire = None
+
+def delete_connections():
+    global connecting, current_wire, selected_node
+
+    node = selected_node
+    if node is None:
+        return
+
+    wires_to_remove = [
+        wire for wire in elements["wires"]
+        if wire.p1 in node.in_ports or wire.p2 in node.out_ports
+    ]
+    for wire in wires_to_remove:
+        if wire.defined and isinstance(wire.p2, Port) and wire.p2.connects is wire.p1:
+            wire.p2.connects = None
+        elements["wires"].remove(wire)
+
+    if connecting in node.in_ports:
+        connecting = None
+        current_wire = None
+
+    selected_node = None
+    menus["rClick"].hide()
+
+def delete_node():
+    node = selected_node
+    if node is None:
+        return
+
+    delete_connections()
+    elements["nodes"].remove(node)
+
 buttons = {
     "save": Button(pygame.Rect(0, 0, 50, 50), (30, 50, 100), title="→]", callback=lambda: save(nodes, wires)),  # lambda lets me pass an arg into it as a callback. 
     "addNode": Button(pygame.Rect(0, 50, 50, 50), (40, 100, 40), title="+", callback=lambda: elements["nodes"].append(makeNode()))
 }
 menus = {
     "rClick": Menu((0,0), [
-        ("test", None),
-        ("test2", None),
-        ("test3", None),
+        ("Delete node", delete_node),
+        ("Delete all connections", delete_connections),
         ], True),
 }
 
@@ -37,9 +71,6 @@ elements = {
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 clock = pygame.time.Clock()
 
-
-connecting = None  # equals the input port that wire is connecting to
-current_wire = None  # wire currently being drawn
 
 #------------------------------------------#
 #                 MAIN LOOP                #

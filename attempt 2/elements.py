@@ -99,8 +99,9 @@ class Node(Element):
             self.out_ports[i-1].update()
         
     def R_clicking(self):  # for dealing with dragging
-        from main import menus
-        menus["rClick"].show(pygame.mouse.get_pos())
+        import main
+        main.selected_node = self
+        main.menus["rClick"].show(pygame.mouse.get_pos())
 
 class Button(Element):
     def __init__(self, box: pygame.Rect, color: tuple[int,int,int], title: str=None, callback=None):
@@ -167,7 +168,11 @@ class Port(Element):
 class Menu(Element):
     def __init__(self, pos: tuple[int,int], items: list[tuple[str, Any]], hidden = False):  # items = [(name, callback)]
         self.items = [Button(pygame.Rect((pos[0], pos[1]+i*20), (60, 20)), MENU_COLOR, items[i][0], items[i][1]) for i in range(len(items))]
-        self.box = pygame.Rect(pos, (60, 20*len(self.items)))
+        self.width = max(
+            60,
+            max((item.text_surface.get_width() + 16 for item in self.items if item.title), default=60),
+        )
+        self.box = pygame.Rect(pos, (self.width, 20*len(self.items)))
         
         super().__init__(self.box)
         
@@ -203,7 +208,7 @@ class Menu(Element):
     
     def update(self):
         for i in range(len(self.items)):
-            self.items[i].box = pygame.Rect((self.box.topleft[0], self.box.topleft[1]+i*20), (60, 20))
+            self.items[i].box = pygame.Rect((self.box.topleft[0], self.box.topleft[1]+i*20), (self.width, 20))
 
 class Wire:  #(Element):
     def __init__(self, p1, p2=None):
