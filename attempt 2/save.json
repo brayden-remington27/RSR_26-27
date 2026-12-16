@@ -2,78 +2,97 @@
     "nodes": [
         {
             "ID": 0,
-            "title": "Testing",
+            "title": "in",
             "box": [
-                346,
-                326,
-                75,
+                371,
+                105,
+                34,
                 38
             ],
             "color": [
                 100,
-                30,
-                40
+                0,
+                0
             ],
             "nIO": [
-                5,
-                4
+                0,
+                3
             ]
         },
         {
             "ID": 1,
-            "title": "inputter",
+            "title": "times",
             "box": [
-                350,
-                234,
-                80,
+                362,
+                204,
+                61,
                 38
             ],
             "color": [
+                0,
                 100,
-                50,
+                0
+            ],
+            "nIO": [
+                3,
+                1
+            ]
+        },
+        {
+            "ID": 2,
+            "title": "print",
+            "box": [
+                364,
+                312,
+                56,
+                38
+            ],
+            "color": [
+                0,
+                0,
                 100
             ],
             "nIO": [
-                0,
-                4
+                1,
+                0
             ]
         }
     ],
     "wires": [
         {
             "input": {
-                "node": 0,
-                "port": 4
+                "node": 1,
+                "port": 0
             },
             "output": {
-                "node": 1,
-                "port": 3
+                "node": 0,
+                "port": 0
             }
         },
         {
             "input": {
-                "node": 0,
-                "port": 2
+                "node": 1,
+                "port": 1
             },
             "output": {
-                "node": 1,
+                "node": 0,
                 "port": 1
             }
         },
         {
             "input": {
-                "node": 0,
-                "port": 3
+                "node": 1,
+                "port": 2
             },
             "output": {
-                "node": 1,
+                "node": 0,
                 "port": 2
             }
         },
         {
             "input": {
-                "node": 0,
-                "port": 1
+                "node": 2,
+                "port": 0
             },
             "output": {
                 "node": 1,
