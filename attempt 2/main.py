@@ -86,7 +86,7 @@ def modify_script():
 
 buttons = {
     "save": Button(pygame.Rect(0, 0, 50, 50), (30, 50, 100), title="→]", callback=lambda: save(nodes, wires)),  # lambda lets me pass an arg into it as a callback. 
-    "compile": Button(pygame.Rect(0, 50, 50, 50), (60, 80, 120), title="compile", callback=compile_current_project),
+    "compile": Button(pygame.Rect(0, 50, 50, 50), (60, 80, 120), title=">", callback=compile_current_project),
     "addNode": Button(pygame.Rect(0, 100, 50, 50), (40, 100, 40), title="+", callback=lambda: elements["nodes"].append(makeNode()))
 }
 menus = {
